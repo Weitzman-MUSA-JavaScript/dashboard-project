@@ -1,0 +1,242 @@
+/* css/style.css */
+
+/* 1. Global CSS Variables */
+:root {
+  --color-primary: #0080ff;
+  --color-text: #212529;
+  --color-border: #000;
+  --color-tab-inactive: #c8ced3;
+  --color-tab-text-inactive: #495057;
+  --color-bg-map-fallback: #c0c0c0;
+}
+
+/* 2. Full Viewport Height Chain */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(10px, 1.5vw, 14px);
+  font-family: 'News Cycle', sans-serif;
+  overflow: hidden;
+}
+
+/* 3. Layout Structure */
+header {
+  height: 5vh;
+  padding-bottom: 5px;
+  font-size: clamp(0.75rem, 2vw, 1rem);
+  box-sizing: border-box;
+  border-bottom: 2px solid var(--color-border);
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+main {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  height: 90vh;
+  padding: 0.5vh;
+}
+
+footer {
+  box-sizing: border-box;
+  height: 2vh;
+  font-size: clamp(0.65rem, 1.5vw, 0.9rem) 
+}
+
+legend {
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  font-weight: bold;
+  color: var(--color-text);
+  padding: clamp(0.4vh, 0.8vh, 1.2vh);
+  float: none;
+}
+
+#footnote {
+  margin: 0;
+  margin-left: 1%;
+  box-sizing: border-box;
+}
+
+/* 4. Map Viewport */
+.map-section {
+  position: relative;
+  flex: 1 1 60%;
+  min-width: 280px;
+  height: 100%;
+  background-color: var(--color-bg-map-fallback);
+}
+
+.map { 
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* 5. Sidebar & Navigation Tabs */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  z-index: 1;
+  flex: 1 1 30%;
+  min-width: 260px;
+  width: 30%;
+  height: 100%;
+  border-left: 2px solid var(--color-border);
+  box-sizing: border-box;
+  background-color: #fff;
+}
+
+.sidebar-tabs {
+  display: flex;
+  width: 100%;
+  border-bottom: 2px solid var(--color-border);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: clamp(0.5vh, 1.2vh, 1.5vh);
+  font-size: clamp(0.85rem, 1.5vw, 1.2rem);
+  font-size: 1.2rem;
+  font-weight: bold;
+  font-family: inherit;
+  border: none;
+  cursor: pointer;
+  background-color: var(--color-tab-inactive);
+  color: var(--color-tab-text-inactive);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.tab-btn.active {
+  background-color: #fff;
+  color: var(--color-border);
+  border-bottom: 3px solid var(--color-primary);
+}
+
+/* 6. Panels & Controls */
+.panel {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  padding: clamp(0.5vh, 1vh, 2vh);
+  box-sizing: border-box;
+}
+
+.panel.active {
+  display: flex;
+}
+
+.map-search-controls,
+.scenario-controls,
+.map-layer-controls,
+.chart-section {
+  width: 100%;
+  padding: clamp(0.4vh, 0.8vh, 1.2vh);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin-bottom: 1vh;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+#econ-island-select,
+#climate-island-select {
+  font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+  font-weight: bold;
+  padding: clamp(0.5vh, 1vh, 1.5vh);
+  margin-bottom: clamp(0.5vh, 1vh, 1.5vh);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.scenario-controls label,
+.map-layer-controls label {
+  font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+  font-weight: bold;
+  display: block;
+  margin-bottom: 0.5vh;
+  cursor: pointer;
+}
+
+/* 7. Year Range Slider Controls */
+.year-control {
+  width: 100%;
+  padding: clamp(0.4vh, 0.8vh, 1.2vh);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin-bottom: 1vh;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  gap: 0.25rem;
+}
+
+.year-control .slider-wrapper {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  width: 100%;
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+
+.year-control .year-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+  padding: 0 1px;
+  margin-bottom: 2px;
+}
+
+.year-control .year-labels span {
+  font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+  font-weight: bold;
+  color: var(--color-text);
+  line-height: 1;
+  user-select: none;
+}
+
+.year-control input[type="range"] {
+  width: 95%;
+  min-height: 20px;
+  box-sizing: border-box;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.year-control .year-current {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: clamp(0.7rem, 1.3vw, 0.9rem);
+  font-weight: bold;
+  color: var(--color-text);
+  opacity: 0.75;
+  margin-top: 0.25rem;
+  user-select: none;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* 8. Chart Canvas */
+#chart {
+  width: 100%;
+  height: clamp(200px, 30vh, 350px);
+  box-sizing: border-box;
+}
+
+/* 9. Button styling */
+.btn-3d-active {
+  background-color: var(--color-primary);
+  color: white;
+}

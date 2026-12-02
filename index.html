@@ -1,0 +1,164 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hawaii Sea Level Rise Dashboard</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/billboard.js/dist/billboard.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=News+Cycle:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/@watergis/maplibre-gl-legend@latest/dist/maplibre-gl-legend.css" rel="stylesheet" />
+  </head>
+
+  <body>
+    <header>
+      <h1>Hawaii Climate Change Risk Assessment</h1>
+    </header>
+
+    <main>
+      <section class="map-section">
+        <div id="map" class="map"></div>
+      </section>
+
+      <div class="sidebar">
+        <div class="sidebar-tabs">
+          <button id="tab-economic" class="tab-btn active">Economic</button>
+          <button id="tab-climate" class="tab-btn">Climate</button>
+        </div>
+
+        <div id="panel-economic" class="economic-analysis panel active">
+          <h1>Economic Analysis Controls</h1>
+          <fieldset class="map-search-controls">
+            <legend>Island Filters</legend>
+            <select id="econ-island-select" name="Island" aria-label="Search around different islands">
+                <option value="all">All Islands</option>
+                <option value="Kaua'i">Kaua'i</option>
+                <option value="O'ahu">O'ahu</option>
+                <option value="Maui">Maui</option>
+                <option value="Hawai'i">Hawai'i</option>
+            </select>
+
+            <legend>3D Button</legend>
+            <button id="generate-3d">Press for 3D View</button>
+          </fieldset>
+
+          <fieldset class="scenario-controls">
+            <legend>Choose Scenario</legend>
+            <label><input type="checkbox" value="0.5 Ft" id="bestcase"> 0.5 Ft Scenario</label>
+            <label><input type="checkbox" value="1.1 Ft" id="goodcase"> 1.1 Ft Scenario</label>
+            <label><input type="checkbox" value="2.0 Ft" id="badcase"> 2.0 Ft Scenario</label>
+            <label><input type="checkbox" value="3.2 Ft" id="worstcase"> 3.2 Ft Scenario</label>
+          </fieldset>
+
+          <fieldset class="chart-section">
+            <legend>Chart</legend>
+            <div id="chart"></div>
+          </fieldset>
+        </div>
+
+        <div id="panel-climate" class="climate-analysis panel">
+          <h1>Climate Analysis Controls</h1>
+          <fieldset class="map-search-controls">
+            <legend>Island Filters</legend>
+            <select id="climate-island-select" name="Island" aria-label="Search around different islands">
+                <option value="all">All Islands</option>
+                <option value="Kaua'i">Kaua'i</option>
+                <option value="O'ahu">O'ahu</option>
+                <option value="Maui">Maui</option>
+                <option value="Hawai'i">Hawai'i</option>
+            </select>
+          </fieldset>
+
+          <fieldset class="layer-select">
+            <legend>Choose Layer</legend>
+            <label><input type="checkbox" value="land-use" id="land-use">Land Use</label>
+            <label><input type="checkbox" value="climate" id="climate">Climate</label>
+          </fieldset>
+
+          <fieldset class="year-control">
+            <legend>Year Select</legend>
+            <div class="slider-wrapper">
+              <div class="year-labels">
+                <span id="year-start-label">2026</span>
+                <span id="year-end-label">2050</span>
+              </div>
+              <input type="range" id="year-slider" min="2026" max="2050" value="2026" step="1"/>
+              <div class="year-current" id="year-current-display">2026</div>
+            </div>
+          </fieldset>
+
+          <fieldset class="climate-control">
+            <legend>Climate Projections</legend>
+
+            <div class="toggle-group" role="radiogroup" aria-label="Climate Variable">
+              <label class="toggle-btn">
+                <input type="radio" name="climate-var" value="tas" checked />
+                <span>Temperature</span>
+              </label>
+              <label class="toggle-btn">
+                <input type="radio" name="climate-var" value="pr" />
+                <span>Precipitation</span>
+              </label>
+            </div>
+
+            <div class="toggle-group" role="radiogroup" aria-label="Temporal Resolution">
+              <label class="toggle-btn">
+                <input type="radio" name="temporal" value="annual" checked />
+                <span>Annual</span>
+              </label>
+              <label class="toggle-btn">
+                <input type="radio" name="temporal" value="seasonal" />
+                <span>Seasonal</span>
+              </label>
+            </div>
+
+            <select id="season-select" aria-label="Select Season" hidden>
+              <option value="summer">Kau (Hot & Dry)</option>
+              <option value="winter">Ho'oilo (Cool & Rainy)</option>
+            </select>
+
+            <div class="toggle-group" role="radiogroup" aria-label="SSP Scenario">
+              <label class="toggle-btn">
+                <input type="radio" name="ssp" value="ssp126" checked />
+                <span>SSP126</span>
+              </label>
+              <label class="toggle-btn">
+                <input type="radio" name="ssp" value="ssp245" />
+                <span>SSP245</span>
+              </label>
+              <label class="toggle-btn">
+                <input type="radio" name="ssp" value="ssp370" />
+                <span>SSP370</span>
+              </label>
+              <label class="toggle-btn">
+                <input type="radio" name="ssp" value="ssp585" />
+                <span>SSP585</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p id="footnote">
+          <strong>Hawaii Data Source:</strong> <a href="https://opendata.hawaii.gov/group/geospatial">Hawaii Open Data</a>
+          <strong>Climate Projection Source:</strong> <a href="https://gdex.ucar.edu/datasets/d010065/dataaccess/?view=filelist&gindex=21722">Climate Scenarios</a>
+      </p>
+    </footer>
+
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6.5.0/turf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/billboard.js@3.10.3/dist/billboard.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.35.0.min.js"></script>
+    <script src="js/main.js" type="module"></script>
+  </body>
+
+</html>
