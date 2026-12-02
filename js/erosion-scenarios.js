@@ -63,9 +63,7 @@ function loadEconLoss(map) {
       paint: {
         'fill-extrusion-color': scenario.color,
         'fill-extrusion-opacity': 0.8,
-        // The base is 0 (ground level)
         'fill-extrusion-base': 0,
-        // Extrude upward based on 'totloss'.
         'fill-extrusion-height': ['sqrt', ['coalesce', ['get', 'totloss']]],
       },
     });

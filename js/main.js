@@ -1,7 +1,9 @@
-import { initMap } from './map.js';
+import { initMap, EconIslandSelect, ClimateIslandSelect } from './map.js';
 import { loadErosionLine, loadEconLoss, erosionChange } from './erosion-scenarios.js';
 import { setupSidebarTabs } from './tabs.js';
-import { initChart } from './chart.js';
+import { initEconChart } from './econ-chart.js';
+import { initClimateMap, initMapSync, updateClimatePlot, initYearSlider } from './climate-scenarios.js';
+import { CROP_COLORS, loadAgriculture, agricultureChange } from './land-use.js';
 
 /**
  * Initializes the dashboard application.
@@ -12,10 +14,14 @@ function initApp() {
 
   map.on('load', () => {
     setupSidebarTabs();
-    loadErosionLine(map);
     loadEconLoss(map);
     erosionChange(map);
-    initChart();
+    loadAgriculture(map);
+    agricultureChange(map);
+    EconIslandSelect(map);
+    ClimateIslandSelect(map);
+    initEconChart();
+    initYearSlider();
   });
 }
 

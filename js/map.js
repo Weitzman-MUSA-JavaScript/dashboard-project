@@ -2,12 +2,58 @@ import maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/+esm';
 
 // Define island views in a single configuration object for easy scaling
 const ISLAND_VIEWS = {
-  all: { center: [20.9103307, -157.6130472], zoom: 6.5 },
-  hawaii: { center: [19.5351817, -155.6250371], zoom: 9 },
-  maui: { center: [20.798363, -156.331925], zoom: 9.5 },
-  oahu: { center: [21.438912, -158.000057], zoom: 9.5 },
-  kauai: { center: [22.0552559, -159.5161268], zoom: 9.5 },
+  'all': { center: [20.9103307, -157.6130472], zoom: 6.5 },
+  "Hawai'i": { center: [19.5351817, -155.6250371], zoom: 8.5 },
+  'Maui': { center: [20.798363, -156.331925], zoom: 9.5 },
+  "O'ahu": { center: [21.438912, -158.000057], zoom: 9.5 },
+  "Kaua'i": { center: [22.0552559, -159.5161268], zoom: 9.5 },
 };
+
+/**
+ * Binds the island select dropdown to fly the map to the chosen island for the econ tab
+ *
+ * @param {maplibregl.Map} map
+ */
+function EconIslandSelect(map) {
+  const islandSelect = document.querySelector('#econ-island-select');
+
+  if (!islandSelect) return;
+
+  islandSelect.addEventListener('change', (evt) => {
+    const view = ISLAND_VIEWS[evt.target.value];
+
+    if (!view) return;
+
+    map.flyTo({
+      center: [view.center[1], view.center[0]],
+      zoom: view.zoom,
+      essential: true,
+    });
+  });
+}
+
+/**
+ * Binds the island select dropdown to fly the map to the chosen island for the climate tab
+ *
+ * @param {maplibregl.Map} map
+ */
+function ClimateIslandSelect(map) {
+  const islandSelect = document.querySelector('#climate-island-select');
+
+  if (!islandSelect) return;
+
+  islandSelect.addEventListener('change', (evt) => {
+    const view = ISLAND_VIEWS[evt.target.value];
+
+    if (!view) return;
+
+    map.flyTo({
+      center: [view.center[1], view.center[0]],
+      zoom: view.zoom,
+      essential: true,
+    });
+  });
+}
 
 /**
  * Initializes the MapLibre map. Also handles the selection of different islands.
@@ -43,31 +89,12 @@ function initMap(el) {
       }
     });
   }
-
-  // Grab the actual HTML select element to listen for user changes
-  const islandSelect = document.querySelector('#island-select');
-
-  if (islandSelect) {
-    islandSelect.addEventListener('change', (evt) => {
-      const selectedIsland = evt.target.value;
-      const viewParams = ISLAND_VIEWS[selectedIsland];
-
-      if (viewParams) {
-        const lngLatCenter = [viewParams.center[1], viewParams.center[0]];
-
-        map.flyTo({
-          center: lngLatCenter,
-          zoom: viewParams.zoom,
-          essential: true,
-        });
-      }
-    });
-  }
-
   return map;
 }
 
 export {
   initMap,
+  EconIslandSelect,
+  ClimateIslandSelect,
   ISLAND_VIEWS,
 };

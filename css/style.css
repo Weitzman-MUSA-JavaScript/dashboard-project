@@ -23,6 +23,7 @@ html, body {
 /* 3. Layout Structure */
 header {
   height: 5vh;
+  padding-bottom: 5px;
   font-size: clamp(0.75rem, 2vw, 1rem);
   box-sizing: border-box;
   border-bottom: 2px solid var(--color-border);
@@ -45,6 +46,14 @@ footer {
   box-sizing: border-box;
   height: 2vh;
   font-size: clamp(0.65rem, 1.5vw, 0.9rem) 
+}
+
+legend {
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  font-weight: bold;
+  color: var(--color-text);
+  padding: clamp(0.4vh, 0.8vh, 1.2vh);
+  float: none;
 }
 
 #footnote {
@@ -139,7 +148,8 @@ footer {
   border-radius: 4px;
 }
 
-#island-select {
+#econ-island-select,
+#climate-island-select {
   font-size: clamp(0.9rem, 1.5vw, 1.1rem);
   font-weight: bold;
   padding: clamp(0.5vh, 1vh, 1.5vh);
@@ -159,26 +169,63 @@ footer {
 
 /* 7. Year Range Slider Controls */
 .year-control {
+  width: 100%;
+  padding: clamp(0.4vh, 0.8vh, 1.2vh);
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  box-sizing: border-box;
   margin-bottom: 1vh;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  gap: 0.25rem;
 }
 
-.year-control label {
-  font-weight: bold;
-  font-size: clamp(1rem, 1.8vw, 1.3rem);
-  color: var(--color-text);
+.year-control .slider-wrapper {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  width: 100%;
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+
+.year-control .year-labels {
   display: flex;
   justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+  padding: 0 1px;
+  margin-bottom: 2px;
+}
+
+.year-control .year-labels span {
+  font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+  font-weight: bold;
+  color: var(--color-text);
+  line-height: 1;
+  user-select: none;
 }
 
 .year-control input[type="range"] {
-  width: 100%;
+  width: 95%;
   min-height: 20px;
   box-sizing: border-box;
   accent-color: var(--color-primary);
   cursor: pointer;
+}
+
+.year-control .year-current {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: clamp(0.7rem, 1.3vw, 0.9rem);
+  font-weight: bold;
+  color: var(--color-text);
+  opacity: 0.75;
+  margin-top: 0.25rem;
+  user-select: none;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
 /* 8. Chart Canvas */

@@ -23,10 +23,8 @@ function setupSidebarTabs() {
   });
 
   btnClimate.addEventListener('click', () => {
-    // Activate Climate
     btnClimate.classList.add('active');
     panelClimate.classList.add('active');
-    // Deactivate Economic
     btnEcon.classList.remove('active');
     panelEcon.classList.remove('active');
   });
