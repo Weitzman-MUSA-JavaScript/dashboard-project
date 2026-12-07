@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Philadelphia burden and community conditions - Project 2</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="js/index.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#table-title">Skip map to tract table</a>
+    <header>
+      <h1>Inequalities in firearm violence decline in Philadelphia</h1>
+      <p class="byline">By Jamie Song, MPH</p>
+    </header>
+    <main>
+      <div class="dashboard-intro">
+        <p class="intro">
+          In 2025, Philadelphia recorded <a href="https://www.phila.gov/2026-06-05-june-is-gun-violence-awareness-month-heres-whats-happening-in-philly/">fewer than 1,000 shooting victims for the first time in over a decade</a>, but the decline in firearm injuries was uneven across the city.
+          Use this website to compare social and economic conditions across groups of <a href="#census-tract-definition">Census tracts</a>.
+          The groups are based on whether each tract’s firearm assault injury rate met the same historical benchmark in 2020-2022 and again in 2023-2025.
+          You can also search for a Philadelphia street address to open its tract profile, then select other tracts to see how injury counts and rates vary across the city.
+        </p>
+        <nav aria-label="Dashboard sections">
+          <a href="#map-title">Explore the map</a>
+          <a href="#address-lookup">Find by address</a>
+          <a href="#table-title">Find by tract number</a>
+          <a href="#category-comparison">Compare community conditions</a>
+          <a href="#sources-title">Data sources</a>
+        </nav>
+        <p id="status" role="status">Loading tract data…</p>
+        <p id="data-recovery" hidden><a href="./">Reload dashboard</a> or <a href="data/tract_indicators.csv" download>download tract indicators (CSV)</a>.</p>
+        <noscript>JavaScript is needed for the interactive views. Aggregate CSV downloads and methods are available below.</noscript>
+      </div>
+      <section class="map-workspace" aria-labelledby="map-title">
+        <h2 id="map-title" tabindex="-1">Firearm assault injury patterns by tract</h2>
+        <p class="map-benchmark">2020–2022 vs. 2023–2025. Elevated means at least <strong id="benchmark">…</strong> annual injuries per 10,000 residents (2015–2019 benchmark).</p>
+        <p class="map-benchmark">Use the named filters to view one group at a time.</p>
+        <div id="category-pills" role="group" aria-label="Filter the map and table by injury rate pattern"></div>
+        <p id="map-search-status" hidden></p>
+        <div class="dashboard">
+          <div>
+            <div id="map" aria-label="Philadelphia tract transition map" aria-describedby="map-help"></div>
+            <p id="map-status" role="status"></p>
+            <a id="map-profile-link" href="#profile-title" hidden>View selected tract profile</a>
+            <div class="map-tools">
+              <details id="address-lookup" tabindex="-1">
+                <summary>Find a tract by street address</summary>
+                <form id="address-form" aria-describedby="address-help address-privacy">
+                  <fieldset id="address-controls" disabled>
+                    <legend class="visually-hidden">Philadelphia address lookup</legend>
+                    <div class="address-fields">
+                      <label for="address-street">Philadelphia street address
+                        <input id="address-street" type="text" placeholder="e.g., 1400 John F Kennedy Blvd" maxlength="200" autocomplete="off" required>
+                      </label>
+                      <label for="address-zip" class="address-zip-field">ZIP code (optional)
+                        <input id="address-zip" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="off">
+                      </label>
+                    </div>
+                    <button id="address-submit" class="primary" type="submit">Find tract</button>
+                    <button id="address-clear" type="button">Clear address</button>
+                  </fieldset>
+                  <p id="address-privacy">Address is sent to the <a href="https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html">U.S. Census Bureau</a> for lookup.</p>
+                  <p id="address-help">Confirm the returned address. Matches are approximate.</p>
+                  <p id="address-status" role="status" aria-live="polite" aria-atomic="true"></p>
+                  <ul id="address-results" aria-label="Matched addresses"></ul>
+                </form>
+              </details>
+              <button id="reset" type="button" disabled>Clear selection and reset map</button>
+            </div>
+            <details>
+              <summary>How to read the map</summary>
+              <p>Each category describes whether the tract rate met the same benchmark in each period. A below-benchmark tract can still have recorded injuries.</p>
+              <dl>
+                <dt>Persistently elevated</dt><dd>At or above the benchmark in both periods.</dd>
+                <dt>Previously elevated</dt><dd>At or above the benchmark in 2020–2022, below it in 2023–2025.</dd>
+                <dt>Newly elevated</dt><dd>Below the benchmark in 2020–2022, at or above it in 2023–2025.</dd>
+                <dt>Consistently below</dt><dd>Below the benchmark in both periods.</dd>
+                <dt>Unavailable</dt><dd>A rate or classification could not be calculated. Recorded counts are available in the tract profile where reported.</dd>
+              </dl>
+            </details>
+          </div>
+          <section class="profile" aria-labelledby="profile-title">
+            <h3 id="profile-title" tabindex="-1">Tract profile</h3>
+            <p id="map-help">Select a tract on the map, <a href="#address-lookup">look up a street address</a>, or <a href="#table-title">search by tract number</a>.</p>
+            <div id="profile-selection" hidden>
+              <p id="profile-transition"></p>
+              <table class="profile-periods" aria-label="Recorded injuries and annualized injury rates by period">
+                <thead><tr><td></td><th scope="col">2020–2022</th><th scope="col">2023–2025</th></tr></thead>
+                <tbody id="profile-periods"></tbody>
+              </table>
+              <p class="profile-rate-note">Rates per 10,000 residents per year. Benchmark <strong id="profile-benchmark">…</strong>.</p>
+              <p id="profile-rate-quality" class="profile-rate-quality" hidden></p>
+              <details id="profile-rate-definition">
+                <summary>How is the rate calculated?</summary>
+                <p class="profile-rate-explanation">We count injuries where they occurred. For each period, we divide the count by three years and by the tract’s estimated residential population, then multiply by 10,000. Both periods use the same 2020–2024 American Community Survey population estimate.</p>
+              </details>
+              <dl id="profile-context"></dl>
+              <details>
+                <summary>Change, population and data notes</summary>
+                <dl id="profile-details"></dl>
+                <p>Counts include fatal and nonfatal firearm assault injuries and exclude police-involved shootings. ACS measures use 2020–2024 estimates. SVI 2022 ranks tracts nationally and is based on 2018–2022 ACS estimates.</p>
+              </details>
+              <div class="profile-actions">
+                <a href="#category-comparison">Compare community conditions</a>
+                <a href="#table-title">Find another tract</a>
+                <button id="show-selected-tract" type="button" hidden>Show selected tract on map</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section aria-labelledby="table-title">
+        <h2 id="table-title" tabindex="-1">Find a tract in the table</h2>
+        <div class="filter-toolbar">
+          <label for="tract-search">Search tract number or GEOID
+            <input id="tract-search" type="search" placeholder="e.g., 1.01 or 42101000101" aria-describedby="filter-help" disabled>
+          </label>
+          <label for="transition-filter">Burden transition
+            <select id="transition-filter" disabled>
+              <option value="all">All transition categories</option>
+              <option value="Persistently elevated">Persistently elevated</option>
+              <option value="Previously elevated">Previously elevated</option>
+              <option value="Newly elevated">Newly elevated</option>
+              <option value="Consistently below">Consistently below</option>
+              <option value="Unavailable">Unavailable</option>
+            </select>
+          </label>
+          <button id="reset-filters" type="button" disabled>Reset filters</button>
+        </div>
+        <p id="filter-help">Search or filter to find matching tracts on the map and in the table. Select a row to open its profile.</p>
+        <p id="filter-summary" role="status" aria-live="polite" aria-atomic="true">Waiting for exported data…</p>
+        <p id="filter-totals-note" hidden>Totals cover injuries assigned to the displayed tracts. Unassigned records are excluded.</p>
+        <details id="tract-list" hidden>
+          <summary>Browse all tracts</summary>
+          <a class="table-skip" href="#category-comparison">Skip tract results to comparison</a>
+          <div id="tract-results" class="table-scroll" tabindex="0" role="region" aria-label="Scrollable tract table" hidden>
+            <table id="tract-table">
+              <caption id="tract-table-caption">Select a tract to update its profile. Poverty is percent below the poverty threshold, ACS 2020–2024.</caption>
+              <thead><tr><th scope="col">Select tract</th><th scope="col">GEOID</th><th scope="col">Transition</th><th scope="col">2020–2022 count</th><th scope="col">2023–2025 count</th><th scope="col">Poverty (%)</th></tr></thead>
+              <tbody id="tract-rows"></tbody>
+            </table>
+          </div>
+          <p id="tract-scroll-hint" class="comparison-note">Scroll the table sideways to see all columns.</p>
+        </details>
+      </section>
+      <section id="category-comparison" aria-labelledby="comparison-title" tabindex="-1">
+        <h2 id="comparison-title">Citywide comparison by injury group</h2>
+        <div class="comparison-controls">
+          <label for="comparison-measure">What would you like to compare?
+            <select id="comparison-measure" aria-describedby="measure-description" disabled></select>
+          </label>
+          <p id="comparison-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <h3 id="measure-title" class="visually-hidden">Loading community measures…</h3>
+        <p id="measure-description" class="comparison-note"></p>
+        <p id="comparison-reading-guide" class="comparison-note"></p>
+        <div class="comparison-chart">
+          <ul id="comparison-overview" aria-labelledby="measure-title" aria-describedby="comparison-status comparison-reading-guide"></ul>
+          <div class="comparison-scale" aria-hidden="true">
+            <div class="comparison-axis" hidden><span>0%</span><span>100%</span></div>
+          </div>
+        </div>
+        <details class="comparison-details">
+          <summary>Estimate ranges and data availability</summary>
+          <ul id="comparison-measure-details"></ul>
+        </details>
+        <p class="comparison-boundary">Use these patterns alongside residents’ experience and information about existing services. The estimates describe conditions across groups. Evaluating causes, service gaps or program effects requires additional evidence.</p>
+        <details id="comparison-options" class="comparison-details">
+          <summary>How are these numbers calculated?</summary>
+          <label for="comparison-mode">Comparison approach</label>
+          <select id="comparison-mode" aria-describedby="comparison-method" disabled>
+            <option value="population" selected>Population and household estimates</option>
+            <option value="tract">Typical Census tract</option>
+          </select>
+          <p id="comparison-method">Summaries are imported from the R workflow.</p>
+          <p>ACS: American Community Survey, 2020–2024. SVI: Social Vulnerability Index, 2022, based on ACS 2018–2022. These are snapshots, not demographic trends.</p>
+          <p>Translucent bands show approximate 90% ACS sampling uncertainty, not variation between tracts. SVI has no margin of error available here.</p>
+          <p>Example: 20% ± 2 percentage points gives an approximate range of 18%–22%.</p>
+          <p>Unclassified tracts remain in the map and tract table but are excluded here.</p>
+        </details>
+        <details id="full-comparison-data" class="comparison-details">
+          <summary>Technical comparison table and downloads</summary>
+          <p>Scroll inside the table for more measures; on small screens, scroll sideways for other groups.</p>
+          <div class="comparison-scroll" tabindex="0" role="region" aria-label="Scrollable category comparison table">
+            <table id="comparison-table">
+              <caption>ACS 2020–2024: pooled percentages ± approximate 90% MOE (percentage points). SVI 2022: population-weighted mean national tract rank. n = measured/total tracts. Typical-tract view: median [IQR], or individual values when n &lt; 5.</caption>
+              <thead id="comparison-head"></thead>
+              <tbody id="comparison-rows"></tbody>
+            </table>
+          </div>
+          <p><a href="data/population_group_summaries.csv" download>Download population and community estimates (CSV)</a> · <a href="data/group_summaries.csv" download>Download typical-tract summaries (CSV)</a></p>
+        </details>
+      </section>
+      <section aria-labelledby="methods-title">
+        <h2 id="methods-title" tabindex="-1">Methods</h2>
+        <h3 id="census-tract-definition" tabindex="-1">What is a Census tract?</h3>
+        <p>A <dfn>Census tract</dfn> is a small area within a county that the U.S. Census Bureau uses to report statistics such as population and housing. This dashboard uses 2020 Census tract boundaries. <a href="https://www.census.gov/data/data-tools/survey-explorer/geo.html">Census Bureau geography guide</a>.</p>
+        <p>Elevated burden means meeting the fixed 2015–2019 upper-quartile tract rate benchmark. “Below” does not mean no harm. Special-use and otherwise rate-ineligible tracts are retained as unavailable but their counts remain accessible.</p>
+        <p>The weighted view pools ACS counts within each measure’s population or household universe and averages SVI tract ranks using fixed ACS population weights. The typical-tract view gives every tract equal weight.</p>
+      </section>
+      <section aria-labelledby="sources-title">
+        <h2 id="sources-title" tabindex="-1">Data sources</h2>
+        <p>Injury records cover 2020–2022 and 2023–2025. Population and household estimates come from the 2020–2024 American Community Survey. The dashboard also uses the 2022 Social Vulnerability Index.</p>
+        <ul>
+          <li><a href="https://opendataphilly.org/datasets/shooting-victims/">Philadelphia Police Department’s Shooting Victims dataset via OpenDataPhilly</a>.</li>
+          <li><a href="https://api.census.gov/data/2024/acs/acs5.html">Census ACS 2020–2024 five-year estimates</a>.</li>
+          <li><a href="https://www.atsdr.cdc.gov/place-health/media/pdfs/2025/01/SVI2022Documentation.pdf">CDC/ATSDR SVI 2022 documentation</a>.</li>
+        </ul>
+        <h3>Downloads and provenance</h3>
+        <ul>
+          <li><a href="data/tract_indicators.csv" download>Download tract indicators (CSV)</a></li>
+          <li><a href="data/group_summaries.csv" download>Download group summaries (CSV)</a></li>
+          <li><a href="data/metadata.json">Definitions and provenance (JSON)</a></li>
+        </ul>
+      </section>
+    </main>
+    <footer class="course-credits">
+      <p>Created for MUSA 6110 - Fall 2026 - Professor Mjumbe Poe</p>
+    </footer>
+  </body>
+</html>
