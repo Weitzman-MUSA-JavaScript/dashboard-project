@@ -1,0 +1,71 @@
+<!doctype html>
+
+<html lang='en'>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+
+    <title>ADU Query Tool | Philadelphia</title>
+    <meta name='description' content='Check whether an accessory dwelling unit (ADU) is permitted at a Philadelphia address, based on the L&amp;I ADU Checklist.' />
+    <script src='https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.js'></script>
+    <link href='https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css' rel='stylesheet' />
+    <link rel='stylesheet' href='css/styles.css' />
+  </head>
+
+  <body>
+    <main>
+      <section class='map-section'>
+        <form class='map-search-controls' role='search' aria-labelledby='search-title' novalidate>
+          <h1 class='search-title' id='search-title'>Accessory Dwelling Unit Query Tool</h1>
+          <p class='search-help'>
+            Enter a Philadelphia address, or click a property on the map, to see its zoning and
+            whether an ADU is permitted.
+          </p>
+
+          <div class='search-row'>
+            <label class='visually-hidden' for='address-search'>Philadelphia address</label>
+            <input
+              type='search'
+              id='address-search'
+              name='address-search'
+              placeholder='e.g. 1234 Market St'
+              autocomplete='street-address'
+            />
+            <button type='submit' class='search-submit'>Search</button>
+          </div>
+
+          <p class='search-example-row'>
+            Not sure where to start? Try
+            <button type='button' class='search-example link-button'>an example address</button>
+          </p>
+
+          <p class='search-status' role='status' aria-live='polite'></p>
+
+          <details class='about'>
+            <summary>About this tool &amp; data</summary>
+            <p>
+              The checks follow the
+              <a href='https://www.phila.gov/media/20220308130807/PZ_004_INF_Accessory-Dwelling-Unit-Checklist-rev-3.8.2022.pdf' target='_blank' rel='noopener'>L&amp;I Accessory Dwelling Unit Checklist (PDF)</a>.
+              Zoning comes live from the City of Philadelphia's
+              <a href='https://opendataphilly.org/datasets/zoning-base-districts/' target='_blank' rel='noopener'>base district</a>
+              and
+              <a href='https://opendataphilly.org/datasets/zoning-overlays/' target='_blank' rel='noopener'>overlay</a>
+              layers. Historic status comes from the Philadelphia Register's
+              <a href='https://opendataphilly.org/datasets/philadelphia-registered-historic-districts/' target='_blank' rel='noopener'>historic districts</a>
+              and
+              <a href='https://opendataphilly.org/datasets/philadelphia-registered-historic-properties/' target='_blank' rel='noopener'>historic sites</a>,
+              which can lag behind new designations, so you can override it in the report.
+            </p>
+            <p>This is a guide, not a permit decision. L&amp;I makes the final call during zoning review.</p>
+          </details>
+        </form>
+
+        <div class='map-container'>
+          <div class='map' id='map'></div>
+        </div>
+      </section>
+    </main>
+
+    <script src='./js/main.js' type='module'></script>
+  </body>
+</html>

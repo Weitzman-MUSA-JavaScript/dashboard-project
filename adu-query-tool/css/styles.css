@@ -1,0 +1,633 @@
+/* ADU Query Tool
+   Sizes are in rem against the browser's default (usually 16px), so user zoom settings are respected. */
+
+:root {
+  --font-body: system-ui, -apple-system, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif;
+  --font-display: didot, "Bodoni MT", "Bodoni 72", georgia, serif;
+  --ink: #212529;
+  --muted: #5c636a;
+  --line: #ced4da;
+  --surface: #fff;
+  --surface-alt: #f1f3f5;
+  --blue: #1971c2;
+  --green: #2b8a3e;
+  --green-bg: #d3f9d8;
+  --green-ink: #1b5e20;
+  --red: #c92a2a;
+  --red-bg: #ffe3e3;
+  --gray: #868e96;
+  --gray-light: #adb5bd;
+  --yellow: #ffd43b;
+  --orange-bg: #fff4e6;
+  --orange: #d9480f;
+  --orange-line: #ffa94d;
+  --selected: #f1b6da;
+  --radius: 0.5rem;
+  --shadow: 0 1px 6px rgb(0 0 0 / 25%);
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  font-family: var(--font-body);
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+main,
+.map-section {
+  height: 100%;
+}
+
+.map-section {
+  position: relative; /* lets the search card and legend sit on top of the map */
+}
+
+.map-container {
+  position: absolute;
+  inset: 0; /* fills .map-section */
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+}
+
+/* clickable once zoomed in far enough to query one parcel */
+.map.is-clickable .mapboxgl-canvas-container.mapboxgl-interactive {
+  cursor: pointer;
+}
+
+.map.is-clickable .mapboxgl-canvas-container.mapboxgl-interactive:active {
+  cursor: grabbing;
+}
+
+a {
+  color: var(--blue);
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* keeps text for screen readers without showing it */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Search card ---------- */
+
+.map-search-controls {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 10; /* above the map */
+  box-sizing: border-box;
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 1rem 1.125rem;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.search-title {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.search-help {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.search-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-row input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  font-size: 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.search-submit {
+  padding: 0.65rem 1.1rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  background: var(--blue);
+  border: 0;
+  border-radius: var(--radius);
+}
+
+.search-submit:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.search-example-row {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.link-button {
+  padding: 0;
+  color: var(--blue);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.search-status {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+.search-status:empty {
+  display: none;
+}
+
+.search-status.is-loading {
+  color: var(--muted);
+}
+
+.search-status.is-loading::before {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.4em;
+  vertical-align: -0.1em;
+  content: "";
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.search-status.is-error {
+  padding: 0.5rem 0.65rem;
+  color: var(--red);
+  background: var(--red-bg);
+  border-radius: var(--radius);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-status.is-loading::before {
+    animation: none;
+  }
+}
+
+.about {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.about summary {
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.about p {
+  margin: 0.4rem 0 0;
+}
+
+/* ---------- Legend ---------- */
+
+.map-legend {
+  position: absolute;
+  right: 3.125rem;
+  bottom: 1.875rem;
+  z-index: 5;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.875rem;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.legend-toggle {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.legend-hint {
+  margin: 0.15rem 0 0.3rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.legend-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.25rem 0;
+}
+
+.legend-swatch {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: 2px;
+}
+
+/* the searched district is drawn as an outline, so show it as one */
+.legend-row-outline .legend-swatch {
+  box-sizing: border-box;
+  border: 3px solid var(--selected);
+}
+
+.legend-zoning-rows {
+  transition: opacity 0.2s;
+}
+
+.legend-zoning-rows.is-dimmed {
+  opacity: 0.4;
+}
+
+/* ---------- Popup report ---------- */
+
+.mapboxgl-popup {
+  z-index: 20;
+}
+
+.mapboxgl-popup-content {
+  padding: 1rem 1.125rem;
+  font-family: var(--font-body);
+  border-radius: 0.65rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+}
+
+.mapboxgl-popup-close-button {
+  padding: 0.25rem 0.6rem;
+  font-size: 1.4rem;
+}
+
+.report {
+  width: min(35rem, 85vw);
+  max-height: 68vh;
+  padding-right: 0.25rem;
+  overflow-y: auto;
+  font-size: 1rem;
+}
+
+.report-title {
+  margin: 0 1.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.report-facts {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.report-intro {
+  margin: 0.25rem 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.report-note {
+  margin: 0.4rem 0;
+  font-size: 0.92rem;
+}
+
+.report-note-muted {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.report-list {
+  padding-left: 1.2em;
+  margin: 0.4rem 0;
+  font-size: 0.92rem;
+}
+
+.section-heading {
+  margin: 0.75rem 0 0.15rem;
+  font-size: 1rem;
+}
+
+.group-heading {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #495057;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.report-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+/* Buttons */
+
+.btn {
+  padding: 0.45rem 1rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+}
+
+.btn-primary {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.btn-small {
+  padding: 0.1rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.tag-manual {
+  padding: 0.05rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--orange);
+  background: var(--orange-bg);
+  border: 1px solid var(--orange-line);
+  border-radius: 0.75em;
+}
+
+/* Stepper */
+
+.stepper {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0;
+  margin: 0.5rem 0 0.75rem;
+  list-style: none;
+}
+
+.step-pill {
+  flex: 1;
+  padding: 0.3rem 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gray);
+  text-align: center;
+  background: var(--surface-alt);
+  border-radius: 999px;
+}
+
+.step-pill-current {
+  color: #fff;
+  background: var(--ink);
+}
+
+.step-pill-done {
+  color: var(--green);
+  background: var(--green-bg);
+}
+
+/* Spatial check rows */
+
+.check {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  margin: 0.5rem 0;
+}
+
+.check-skip {
+  opacity: 0.5;
+}
+
+.check-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: var(--gray);
+  background: var(--surface-alt);
+  border-radius: 50%;
+}
+
+.check-pass .check-icon {
+  color: var(--green);
+  background: var(--green-bg);
+}
+
+.check-fail .check-icon {
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+.check-skip .check-icon {
+  color: var(--gray-light);
+}
+
+.check-label {
+  font-weight: 600;
+}
+
+.check-detail {
+  margin-top: 0.1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.check-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
+/* Verdict banners */
+
+.banner {
+  padding: 0.5rem 0.65rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.92rem;
+  color: #fff;
+  border-radius: 0.4rem;
+}
+
+.banner-pass,
+.banner-yes {
+  background: var(--green);
+}
+
+.banner-blocked,
+.banner-no {
+  background: var(--red);
+}
+
+.banner-unknown {
+  background: var(--gray);
+}
+
+/* yellow background needs dark text for contrast */
+.banner-pending {
+  color: var(--ink);
+  background: var(--yellow);
+}
+
+.banner-result {
+  padding: 0.65rem 0.75rem;
+  margin: 0.4rem 0;
+}
+
+.banner-headline {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.banner-summary {
+  margin-top: 0.1rem;
+  font-size: 0.92rem;
+}
+
+/* Statements the user taps */
+
+.pick {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  margin: 0.3rem 0;
+  font-size: 0.92rem;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.pick[aria-checked="true"] {
+  font-weight: 600;
+  color: var(--green-ink);
+  background: var(--green-bg);
+  border-color: var(--green);
+}
+
+.pick-hint {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Next step + sources */
+
+.report-footer {
+  padding-top: 0.6rem;
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--surface-alt);
+}
+
+.report-next {
+  margin: 0 0 0.4rem;
+  font-size: 0.92rem;
+}
+
+.sources {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.sources summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sources ul {
+  padding-left: 1.2em;
+  margin: 0.3rem 0 0;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (width <= 48rem) {
+  .map-search-controls {
+    top: 0.5rem;
+    left: 0.5rem;
+    width: calc(100% - 1rem);
+    max-height: 45%;
+    padding: 0.75rem 0.85rem;
+  }
+
+  .search-title {
+    font-size: 1.3rem;
+  }
+
+  .search-help {
+    font-size: 0.875rem;
+  }
+
+  .map-legend {
+    bottom: 2rem;
+    font-size: 0.8rem;
+  }
+
+  .report {
+    width: min(35rem, 88vw);
+    max-height: 50vh;
+  }
+
+  .step-pill {
+    font-size: 0.7rem;
+  }
+}
