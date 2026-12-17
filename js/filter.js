@@ -11,50 +11,36 @@ const normalizeText = (str) =>
 /**
  * Filter wine features
  */
-function filtertype(selectedTypes = [], features = []) {
-  if (selectedTypes.length === 0) return features;
+function filterByList(features, property, values) {
+  const selected = values.map(normalizeText).filter(Boolean);
+  if (!selected.length) return features;
 
-  return features.filter((feature) => {
-    const wineType = feature.properties.type || '';
-    const featureTypes = wineType.split(',').map((t) => normalizeText(t));
-
-    return selectedTypes.some((selected) => {
-      const normSelected = normalizeText(selected);
-      return featureTypes.some((ft) => ft.includes(normSelected));
-    });
+  return features.filter(({ properties }) => {
+    const items = (properties?.[property] ?? '').split(',').map(normalizeText);
+    return selected.some((value) => items.some((item) => item.includes(value)));
   });
 }
 
-function filterfood(selectedfood = [], features = []) {
-  if (selectedfood.length === 0) return features;
+const filtertype = (types = [], features = []) =>
+  filterByList(features, 'type', types);
 
-  return features.filter((feature) => {
-    const food = feature.properties.foodpair || '';
-    const featureFood = food.split(',').map((f) => normalizeText(f));
+const filterfood = (foods = [], features = []) =>
+  filterByList(features, 'foodpair', foods);
 
-    return selectedfood.some((selected) => {
-      const normSelected = normalizeText(selected);
-      return featureFood.some((ff) => ff.includes(normSelected));
-    });
-  });
-}
+const filterflavor = (flavor = '', features = []) =>
+  filterByList(features, 'flavor', [flavor]);
 
-function filterflavor(selectedflavor = '', features = []) {
-  const normSelected = normalizeText(selectedflavor);
-  if (selectedflavor === '' || selectedflavor.trim() === '') return features;
+function filterWineData(features = [], types = [], foods = [], flavor = '', search = '') {
+  let result = filtertype(types, features);
+  result = filterfood(foods, result);
+  result = filterflavor(flavor, result);
 
-  return features.filter((feature) => {
-    const flavor = feature.properties.flavor || '';
-    const featureFlavors = flavor.split(',').map((f) => normalizeText(f));
-    return featureFlavors.some((ff) => ff.includes(normSelected));
-  });
-}
+  const query = normalizeText(search);
+  if (!query) return result;
 
-function filterWineData(features = [], selectedTypes = [], selectedfood = [], selectedflavor = '') {
-  let result = filtertype(selectedTypes, features);
-  result = filterfood(selectedfood, result);
-  result = filterflavor(selectedflavor, result);
-  return result;
+  return result.filter(({ properties }) =>
+    normalizeText(properties?.name).includes(query) ||
+    normalizeText(properties?.region).includes(query));
 }
 
 export {

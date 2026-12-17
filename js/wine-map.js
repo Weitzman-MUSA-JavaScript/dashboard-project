@@ -7,7 +7,7 @@ const WINE_COLORS = {
 };
 
 function getWineColor(type) {
-  const wine = type;
+  const wine = type ?? '';
   if (wine.includes('Rosé')) return WINE_COLORS['Rosé'];
   if (wine.includes('Sparkling')) return WINE_COLORS['Sparkling'];
   if (wine.includes('White') && !wine.includes('Red')) return WINE_COLORS['White'];
@@ -51,19 +51,14 @@ function wineStyle(feature) {
 
 async function loadwinelayer(map) {
   const resp = await fetch('data/wine.geojson');
-  const data = await resp.json();
+  if (!resp.ok) throw new Error(`Wine data request failed (${resp.status})`);
+  const allWineData = await resp.json();
 
-  window.allWineData = data;
-
-  const wineLayer = L.geoJSON(data, {
+  const wineLayer = L.geoJSON(allWineData, {
     style: wineStyle,
     onEachFeature: (feature, layer) => {
-      const props = feature.properties;
-      const region = feature.properties.region;
-      const type = feature.properties.type;
-      const grapes = feature.properties.grapes;
-      const flavor = feature.properties.flavor;
-      const foodpair = feature.properties.foodpair;
+      const props = feature.properties ?? {};
+      const { region, type, grapes, flavor, foodpair } = props;
       const appellation = props.name || 'the appellation shown on the map';
       const grapeNames = (grapes ?? '').split(',').map((grape) => grape.trim()).filter(Boolean).join(', ');
       const grapeTip = grapeNames
@@ -72,21 +67,20 @@ async function loadwinelayer(map) {
       layer.bindTooltip(props.name || 'No title');
 
       layer.bindPopup(`
-        <h3>${props.name || 'No title'}</h3>
-          <strong>${props.name}</strong><br>
-          <strong>Region:</strong> ${region}<br>
-          <strong>Wine Type:</strong> ${type}<br>
-          <strong>Grapes:</strong> ${grapes}<br>
-          <strong>Flavor:</strong> ${flavor}<br>
-          <strong>Food Pairings:</strong> ${foodpair}
+        <h3>${appellation}</h3>
+          <p><strong>Region:</strong> ${region || 'Unknown'}</p>
+          <p><strong>Wine Type:</strong> ${type || 'Unknown'}</p>
+          <p><strong>Grapes:</strong> ${grapes || 'Unknown'}</p>
+          <p><strong>Flavor:</strong> ${flavor || 'Unknown'}</p>
+          <p><strong>Food Pairings:</strong> ${foodpair || 'Unknown'}</p>
           <p>
             <strong>What to look for on a bottle label</strong><br>
             Start with <strong>${appellation}</strong>. ${grapeTip}
           </p>
-        `);
+        `, { className: 'wine-popup' });
     },
   }).addTo(map);
-  return wineLayer;
+  return { wineLayer, allWineData };
 }
 
 function initFranceWineMap(elementOrId) {

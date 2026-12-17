@@ -14,6 +14,7 @@ function initForm(el, regions, onFilter = null) {
   }
 
   const allregions = regions || [];
+  const search = containEL.querySelector('#region-search');
   const status = containEL.querySelector('#filter-status');
   const resetBtn = containEL.querySelector('#reset-filters');
   const flavorSelect = containEL.querySelector('#flavor-select');
@@ -41,14 +42,17 @@ function initForm(el, regions, onFilter = null) {
     }
     const selectedflavor = flavorSelect?.value ?? '';
 
-    let filtered = filterWineData(allregions, selectedTypes, selectedfood, selectedflavor);
+    const query = search?.value ?? '';
+    const filtered = filterWineData(allregions, selectedTypes, selectedfood, selectedflavor, query);
 
     if (status) {
-      status.textContent = `Found ${filtered.length} appellations.`;
+      status.textContent = filtered.length
+        ? `Showing ${filtered.length} of ${allregions.length} appellations.`
+        : 'No matching appellations. Change your search or reset filters.';
     }
 
     if (resetBtn) {
-      resetBtn.disabled = filtered.length === allregions.length;
+      resetBtn.disabled = !selectedTypes.length && !selectedfood.length && !selectedflavor && !query;
     }
 
     if (onFilter) {
@@ -56,31 +60,17 @@ function initForm(el, regions, onFilter = null) {
     }
   }
 
-  containEL.querySelectorAll('#flavor-select').forEach((a) => {
-    a.addEventListener('change', applyFilters);
-  });
-
-  containEL.querySelectorAll('input[name="type"]').forEach((a) => {
-    a.addEventListener('change', applyFilters);
-  });
-
-  containEL.querySelectorAll('input[name="foodpair"]').forEach((a) => {
-    a.addEventListener('change', applyFilters);
-  });
+  search?.addEventListener('input', applyFilters);
+  flavorSelect?.addEventListener('change', applyFilters);
+  const checkboxes = containEL.querySelectorAll('input[type="checkbox"]');
+  checkboxes.forEach((box) => box.addEventListener('change', applyFilters));
 
   resetBtn?.addEventListener('click', () => {
-    containEL.querySelectorAll('input[name="type"]').forEach((a) => {
-      a.checked = false;
+    checkboxes.forEach((box) => {
+      box.checked = false;
     });
-    containEL.querySelectorAll('input[name="foodpair"]').forEach((a) => {
-      a.checked = false;
-    });
-
-    const flavorseleced = containEL.querySelector('#flavor-select');
-
-    if (flavorseleced) {
-      flavorseleced.value = '';
-    }
+    if (search) search.value = '';
+    if (flavorSelect) flavorSelect.value = '';
     applyFilters();
   });
 
@@ -88,5 +78,4 @@ function initForm(el, regions, onFilter = null) {
   applyFilters();
 }
 
-export { initForm,
-};
+export { initForm };

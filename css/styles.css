@@ -41,12 +41,48 @@ header .info {
 }
 
 div.selection-panel {
+  max-height: 42vh;
   margin: 0.2rem 0 0;
   padding: 0.5rem 1.25rem;
   overflow-y: auto;
   background-color: #78232d;
   font-size: 0.85rem;
   color: #fff;
+}
+
+.search-label {
+  display: block;
+  font-weight: 600;
+}
+
+#region-search {
+  box-sizing: border-box;
+  width: min(100%, 24rem);
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.filter-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+#filter-status {
+  margin: 0;
+}
+
+.data-sources {
+  text-align: start;
+  font-size: 0.875rem;
+}
+
+.data-sources a {
+  color: #722f37;
 }
 
 main {

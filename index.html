@@ -18,7 +18,7 @@
         <h1>France Wine Map</h1>
         <button
          type="button"
-         class="help-button" 
+         class="help-button"
          id="open-help"
          aria-haspopup="dialog"
          aria-controls="infoPopup"
@@ -29,27 +29,29 @@
       <p class="info">Explore the regions and appellations of French wine</p>
     </header>
 
-      <dialog 
-       id="infoPopup" 
+      <dialog
+       id="infoPopup"
        class="help-dialog"
-       area-labelledby="help-title"
-       area-describedby="help-description">
+       aria-labelledby="help-title"
+       aria-describedby="help-description">
        <h2 id="help-title">How to use the map</h2>
          <p id="help-description">
-          1. Based on your wine preferences, use the filters to select wine type, food pairing, and flavor. The map will update to show only the regions that match your criteria.<br>
-          2. Click on a region to see the appellations within that region. Each appellation will show its name, wine type, flavor, food pairings, and grape varieties. <br>
-          3. Go to your local wine store, pick the wine based on the appellation, and check the label for the grape varieties. If the label does not show the grape or application, check the back label or shelf tag for more information.
+          Choose a wine type, food pairing, or flavor, or search for a region or
+          appellation. Click a highlighted area to see its grapes and tasting notes.
+          When shopping, look for the appellation name on the bottle.
         </p>
         <section class="label-guide" aria-labelledby="label-guide-title">
          <h3 id="label-guide-title">How to read a French wine label</h3>
          <ol>
            <li>
-             <strong>What is Appellation d'Origine Contrôlée (AOC)?</strong> 
-             Appellation d'Origine Contrôlée (AOC) is is the official French certification system that protects regional agricultural products.
+             <strong>What is Appellation d'Origine Contrôlée (AOC)?</strong>
+             Appellation d'Origine Contrôlée (AOC) is the official French certification system that protects regional agricultural products.
              Different AOC regions have different rules for what grapes can be used, how the wine is made, and how it is labeled.
            </li>
             <li>
-                <strong>Where could I find AOC and grape on a label?</strong>
+                <strong>Where can I find the appellation?</strong>
+                Look for the place name between “Appellation” and “Contrôlée.”
+                The grape variety may be omitted. Check the back label or shelf tag for more details.
             </li>
             </ol>
             <figure class="label-figure">
@@ -57,12 +59,20 @@
               <figcaption class="label-caption">A wine label with AOC highlighted (source: Matt Miller)</figcaption>
             </figure>
          </section>
+         <section class="data-sources">
+           <h3>Data sources</h3>
+           <p><a href="data/wine.geojson">Project wine dataset (GeoJSON)</a> contains
+             appellation boundaries, grapes, flavors, and pairings. The original sources are undocumented.</p>
+           <p>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+         </section>
          <form method="dialog">
            <button type="submit" class="help-close">Close</button>
          </form>
      </dialog>
 
     <div class="selection-panel" id="filter-panel">
+      <label class="search-label" for="region-search">Search by region or appellation</label>
+      <input type="search" id="region-search" placeholder="Try Rhône or Côte-Rôtie">
       <h2>Filter by Wine Type</h2>
       <label><input type="checkbox" name="type" value="Red"> Red</label>
       <label><input type="checkbox" name="type" value="White"> White</label>
@@ -102,7 +112,7 @@
        <button type="button" id="reset-filters" disabled>Reset filters</button>
        </div>
     </div>
-   
+
     <main>
         <div id="map" class="map visualization-container"></div>
     </main>
