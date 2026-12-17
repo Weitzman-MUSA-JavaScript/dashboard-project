@@ -446,6 +446,17 @@ summary {
 
 }
 
+/* Official Mapbox logo, extracted from the Mapbox GL JS control asset. */
+.mapbox-logo {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: block;
+  z-index: 1;
+  width: 88px;
+  height: 23px;
+}
+
 .map-legend {
   position: absolute;
   left: 12px;

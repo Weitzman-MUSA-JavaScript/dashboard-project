@@ -6,9 +6,6 @@ const clearButton = byId('clear-address');
 const suggestionsList = byId('suggestions');
 const status = byId('search-status');
 const results = byId('results');
-const wardSelect = byId('ward-select');
-const divisionSelect = byId('division-select');
-const findButton = byId('find-division');
 const resetButton = byId('reset-map');
 
 const defaultStyle = { color: '#536f81', weight: 0.9, opacity: 0.9, fillColor: '#c8dbe5', fillOpacity: 0.38 };
@@ -78,7 +75,7 @@ function renderSuggestions(items) {
     address.setAttribute('aria-expanded', 'true');
     message(`${items.length} matching address${items.length === 1 ? '' : 'es'}. Use the arrow keys or click to select.`);
   } else {
-    message('No matching address. Check the spelling, omit apartment numbers, or select your ward and division below.');
+    message('No matching address. Check the spelling, omit apartment numbers, or select a division on the map.');
   }
 }
 
@@ -96,7 +93,7 @@ async function search(value, token) {
     if (token === generation && !request.signal.aborted) renderSuggestions(items);
   } catch (error) {
     if (error.name !== 'AbortError' && token === generation) {
-      message('Address search is temporarily unavailable. Try again, or choose a ward and division below.');
+      message('Address search is temporarily unavailable. Try again, or select a division on the map.');
     }
   }
 }
@@ -114,23 +111,8 @@ function resetView() {
   clearSelection();
   address.value = '';
   clearButton.hidden = true;
-  wardSelect.value = '';
-  updateDivisionSelect();
   if (cityBounds) map.fitBounds(cityBounds, { padding: [12, 12], animate: false });
   message('Enter your address or select a division on the map.');
-}
-
-function updateDivisionSelect() {
-  divisionSelect.replaceChildren(new Option('Select division', ''));
-  const entries = [...layersById.values()]
-    .filter((layer) => layer.feature.properties.ward === wardSelect.value)
-    .sort((a, b) => Number(a.feature.properties.division) - Number(b.feature.properties.division));
-  for (const layer of entries) {
-    const p = layer.feature.properties;
-    divisionSelect.append(new Option(String(Number(p.division)), p.division_num));
-  }
-  divisionSelect.disabled = !entries.length;
-  findButton.disabled = !divisionSelect.value;
 }
 
 function showDivision(layer, selectedAddress = null) {
@@ -172,10 +154,6 @@ function showDivision(layer, selectedAddress = null) {
     list.append(li);
   }
   byId('seat-count').textContent = `${p.filled_seats} of 2 seats filled`;
-  wardSelect.value = p.ward;
-  updateDivisionSelect();
-  divisionSelect.value = p.division_num;
-  findButton.disabled = false;
   if (selectedAddress) {
     marker = L.circleMarker([selectedAddress.lat, selectedAddress.lng], {
       radius: 8, color: '#fff', weight: 3, fillColor: '#b74d20', fillOpacity: 1, interactive: false,
@@ -200,8 +178,8 @@ function selectAddress(item) {
     byId('result-title').focus();
   } else {
     message(matchingLayers.length > 1
-      ? 'This address is on a division boundary. Confirm your division with the City Commissioners or select it manually.'
-      : 'This address could not be matched to a Philadelphia division. Check the address or use the ward and division search.');
+      ? 'This address is on a division boundary. Confirm your division with the City Commissioners.'
+      : 'This address could not be matched to a Philadelphia division. Check the address or select a division on the map.');
   }
 }
 
@@ -254,17 +232,6 @@ clearButton.addEventListener('click', () => {
   address.focus();
 });
 resetButton.addEventListener('click', resetView);
-wardSelect.addEventListener('change', updateDivisionSelect);
-divisionSelect.addEventListener('change', () => { findButton.disabled = !divisionSelect.value; });
-findButton.addEventListener('click', () => {
-  const layer = layersById.get(divisionSelect.value);
-  if (!layer) return;
-  cancelSearch();
-  address.value = '';
-  clearButton.hidden = true;
-  showDivision(layer);
-  byId('result-title').focus();
-});
 
 async function loadJSON(path) {
   const response = await fetch(path);
@@ -276,11 +243,18 @@ async function initialize() {
   try {
     // A neutral basemap keeps the ward division boundaries prominent.
     map = L.map('map', { preferCanvas: true, scrollWheelZoom: true, minZoom: 10, maxZoom: 19, zoomSnap: 0.25 }).setView([40.0, -75.12], 11);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      maxZoom: 19,
-      subdomains: 'abcd',
-    }).addTo(map);
+    // The deployment workflow generates this ignored module from a repository secret.
+    const config = await import('./mapbox-config.js').catch(() => ({ default: '' }));
+    if (typeof config.default === 'string' && config.default.startsWith('pk.')) {
+      L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/light-v11/tiles/256/{z}/{x}/{y}{r}?access_token={accessToken}', {
+        accessToken: config.default,
+        attribution: '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> <a href="https://apps.mapbox.com/feedback/">Improve this map</a>',
+        maxZoom: 19,
+      }).addTo(map);
+      byId('mapbox-logo').hidden = false;
+    } else {
+      byId('map-status').hidden = false;
+    }
 
     const [data, leaderData, crosswalk] = await Promise.all([
       loadJSON('data/divisions.geojson'),
@@ -313,10 +287,7 @@ async function initialize() {
       }, 150);
     });
     map.fitBounds(cityBounds, { padding: [12, 12], animate: false });
-    const wards = [...new Set(data.features.map((f) => f.properties.ward))].sort((a, b) => Number(a) - Number(b));
-    for (const ward of wards) wardSelect.append(new Option(String(Number(ward)), ward));
     address.disabled = false;
-    wardSelect.disabled = false;
     resetButton.disabled = false;
     message('Enter your address or select a division on the map.');
   } catch (error) {

@@ -13,10 +13,9 @@
 <body>
   <a class="skip-link" href="#search">Skip to address search</a>
   <header class="site-header">
-      <div>
-        <h1>Find Information About Your Democratic Ward</h1>
-        <p>Search for your Ward Leader and Committee Persons below</p>
-      </div>
+    <div>
+      <h1>Find Information About Your Democratic Ward</h1>
+      <p>Search for your Ward Leader and Committee Persons below</p>
     </div>
     <a class="header-link" href="https://oamartin-upenn.github.io/story-map-project/ScrollyTellyStoryMap/">Learn How Wards Work Here</a>
   </header>
@@ -32,8 +31,9 @@
             <button id="clear-address" type="button" aria-label="Clear address and selection" hidden>×</button>
             <ul id="suggestions" role="listbox" aria-label="Matching addresses" hidden></ul>
           </div>
-          <p class="help" id="address-help">This site does not store your address information.</p>
+          <p class="help" id="address-help">Address suggestions use the City’s address service. This site does not store your address information.</p>
         </form>
+        <p id="search-status" class="status" role="status" aria-live="polite">Loading division boundaries…</p>
       </section>
       <section id="results" class="result-section" aria-labelledby="result-title" hidden>
         <div class="result-header">
@@ -74,11 +74,13 @@
         <div>
           <h2 id="map-heading">Philadelphia Ward Divisions</h2>
           <p>Search an address or select a division on the map.</p>
+          <p id="map-status" role="status" hidden>Mapbox basemap is not configured. Division boundaries and address search are available.</p>
         </div>
         <button id="reset-map" class="secondary-button" type="button" disabled>Reset view</button>
       </div>
       <div class="map-frame">
-        <div id="map" role="region" aria-label="Interactive map of Philadelphia ward divisions. Use the address or ward and division search for the same information without the map."></div>
+        <div id="map" role="region" aria-label="Interactive map of Philadelphia ward divisions. Use the address search for the same information without the map."></div>
+        <a id="mapbox-logo" class="mapbox-logo" hidden href="https://www.mapbox.com/"><img src="images/mapbox-logo.svg" alt="Mapbox" width="88" height="23"></a>
         <div class="map-legend" aria-label="Map legend">
           <span><span class="swatch division-swatch" aria-hidden="true"></span> Division</span>
           <span><span class="swatch selected-swatch" aria-hidden="true"></span> Selected division</span>
