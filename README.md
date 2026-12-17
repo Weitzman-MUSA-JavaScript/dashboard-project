@@ -1,1 +1,42 @@
-Add a readme for your dashboard here. Include content overview, data citations, and any relevant technical details.
+# Find Your Ward
+
+A decision support tool for Philadelphians who are interested in running for Democratic Committee Person. It builds on my [story map project](https://github.com/oamartin-upenn/story-map-project).
+
+## Purpose
+
+- **Users:** Philadelphia residents considering running for Committee Person.
+- **Decisions:** Determine which ward and division they live in, which Committee People already represent the division, whether a seat was vacant in the 2026 roster, whom to contact, and where to learn about running.
+- **Data required:** Political division boundaries, Committee Person roster and seat status, Democratic ward boundaries (including split wards), published ward leader contact information, and geocoded Philadelphia addresses.
+
+## Interface
+
+The dashboard starts with a citywide Leaflet map of political divisions. The user can type a Philadelphia street address and select a suggestion, click a division, or choose a ward and division from the manual controls. An address is matched to the original division polygon using a point-in-polygon test, and the map zooms to the division. The information panel shows the ward leader, published phone number, names of Committee People and vacant seats, plus a link to How Wards Work. Ambiguous boundary matches are not automatically assigned; users are directed to verify with the City Commissioners.
+
+The website is static and needs no account or API key. Address queries go directly from the browser to the City's AIS address-point service. No searches or addresses are stored by this site. Committee People are identified by name only; private residential addresses are not reproduced. The 2026 roster is a snapshot rather than a guarantee of current vacancies.
+
+## Data
+
+- [Division boundaries and 2026 Committee People](https://github.com/oamartin-upenn/story-map-project/blob/main/ScrollyTellyStoryMap/data/Divisions.geojson): 1,703 divisions from the story map project (original boundaries from [OpenDataPhilly](https://opendataphilly.org/datasets/political-ward-divisions/)), with unused properties removed and original coordinates preserved to avoid introducing gaps or boundary misassignments.
+- [Democratic wards](https://github.com/oamartin-upenn/story-map-project/blob/main/ScrollyTellyStoryMap/data/DemWards.geojson): each division in wards 39, 40 and 66 was matched to its A/B ward by polygon overlap; other wards map directly by number. The crosswalk contains 143 split-ward divisions.
+- [Committee of Seventy Democratic ward leaders](https://seventy.org/get-informed/philadelphia-ward-leaders-committeepeople/philadelphia-democratic-ward-leaders/): published names and contact phone numbers, retrieved December 16, 2026. Ward 2 is listed as vacant.
+- [City of Philadelphia AIS Address Points](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/AIS_Address_Points/FeatureServer/0): live street address suggestions and coordinates. Enter the street address without a unit number.
+- [How Wards Work (PDF)](https://app.box.com/s/iz0i3tpcab6g0i68hcv25h8o9bleog96), linked by the [Committee of Seventy resource page](https://seventy.org/get-informed/philadelphia-ward-leaders-committeepeople/).
+- Basemap: [CARTO](https://carto.com/attributions) and [OpenStreetMap](https://www.openstreetmap.org/copyright).
+
+## Development
+
+Run from the repository directory using a local static server, e.g.:
+
+```sh
+npm ci
+python -m http.server 8000
+```
+
+Open http://localhost:8000. Leaflet, basemap tiles, and live address search require an internet connection. Manual ward and division selection is available if the address service is unavailable.
+
+```sh
+npm run js-lint
+npm run css-lint
+```
+
+The existing GitHub Actions workflow publishes the static website to GitHub Pages when Pages is configured to deploy using GitHub Actions and changes are merged into main.
