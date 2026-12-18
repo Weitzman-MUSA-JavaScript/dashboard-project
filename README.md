@@ -16,3 +16,4 @@ For further information (like how to run for committeeperson), users are directe
 - [City of Philadelphia AIS Address Points](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/AIS_Address_Points/FeatureServer/0): live street address suggestions and coordinates.
 - [How Wards Work (PDF)](https://app.box.com/s/iz0i3tpcab6g0i68hcv25h8o9bleog96), linked by the [Committee of Seventy resource page](https://seventy.org/get-informed/philadelphia-ward-leaders-committeepeople/).
 - Basemap: [Mapbox Light](https://docs.mapbox.com/map-styles/reference/light/) and [OpenStreetMap](https://www.openstreetmap.org/copyright).
+- AI Policy: ChatGPT's GitHub extension was used to guide the development of this website.
