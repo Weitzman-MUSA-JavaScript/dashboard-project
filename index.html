@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find your Philadelphia Democratic ward and division, Committee Persons, and resources for Committee Person candidates.">
+  <title>Find Your Ward and Committee Persons</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/index.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+  <script type="module" src="js/index.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#search">Skip to address search</a>
+  <header class="site-header">
+    <div>
+      <h1>Find Information About Your Democratic Ward</h1>
+      <p>Search for your Ward Leader and Committee Persons below</p>
+    </div>
+    <a class="header-link" href="https://oamartin-upenn.github.io/story-map-project/ScrollyTellyStoryMap/">Learn How Wards Work Here</a>
+  </header>
+  <main class="dashboard">
+    <aside class="sidebar" aria-label="Division lookup">
+      <section class="search-section" aria-labelledby="search">
+        <h2 id="search" tabindex="-1">Want to Get Involved in Your Ward?</h2>
+        <p>Find your Ward and Division, see who represents your neighborhood, and learn how to get involved.</p>
+        <form id="address-form" role="search" autocomplete="off">
+          <label for="address">Enter Your Address</label>
+          <div class="search-box">
+            <input id="address" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" aria-describedby="address-help" placeholder="e.g. 1234 Market St" spellcheck="false" maxlength="100" autocomplete="off" disabled>
+            <button id="clear-address" type="button" aria-label="Clear address and selection" hidden>×</button>
+            <ul id="suggestions" role="listbox" aria-label="Matching addresses" hidden></ul>
+          </div>
+          <p class="help" id="address-help">Address suggestions use the City’s address service. This site does not store your address information.</p>
+        </form>
+        <p id="search-status" class="status" role="status" aria-live="polite">Loading division boundaries…</p>
+      </section>
+      <section id="results" class="result-section" aria-labelledby="result-title" hidden>
+        <div class="result-header">
+          <p class="eyebrow">Your Division</p>
+          <h2 id="result-title" tabindex="-1"></h2>
+          <p id="matched-address" class="matched-address" hidden></p>
+        </div>
+        <div class="information">
+          <h3>Ward leader</h3>
+          <p id="leader-name" class="leader-name"></p>
+          <p id="leader-contact"></p>
+          <a class="source-link" href="https://seventy.org/get-informed/philadelphia-ward-leaders-committeepeople/philadelphia-democratic-ward-leaders/">Committee of Seventy directory</a>
+        </div>
+        <div class="information">
+          <div class="section-heading"><h3>Committee Persons</h3><span id="seat-count" class="seat-count"></span></div>
+          <ul id="committee-list" class="committee-list"></ul>
+          <p class="help">2026 roster from the Philadelphia City Commissioners. Seats shown as vacant are based on that roster and may have since changed.</p>
+        </div>
+      </section>
+      <section class="guide-section" aria-labelledby="guide-title">
+        <h2 id="guide-title">Interested in running?</h2>
+        <p>Learn how Philadelphia's wards work and what it means to serve as a Committee Person.</p>
+        <a class="guide-link" href="https://app.box.com/s/iz0i3tpcab6g0i68hcv25h8o9bleog96">Read How Wards Work (PDF) <span aria-hidden="true">↗</span></a>
+        <p class="help">Also available through the <a href="https://seventy.org/get-informed/philadelphia-ward-leaders-committeepeople/">Committee of Seventy resources page</a>.</p>
+      </section>
+      <footer class="sources">
+        <h2>Data sources</h2>
+        <ul>
+          <li><a href="https://seventy.org/get-informed/philadelphia-ward-leaders-committeepeople/philadelphia-democratic-ward-leaders/">Committee of Seventy: Ward Leaders</a> (Dec. 16, 2026)</li>
+          <li><a href="https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/AIS_Address_Points/FeatureServer/0">City of Philadelphia: Address Points</a></li>
+          <li><a href="https://vote.phila.gov/resources-data/election-resources/election-resources/committee-people/">City Commissioners: Current Committee People</a></li>
+        </ul>
+        <p>For informational use. Confirm your division and eligibility with the <a href="https://vote.phila.gov/">City Commissioners</a>.</p>
+      </footer>
+    </aside>
+    <section class="map-section" aria-labelledby="map-heading">
+      <div class="map-header">
+        <div>
+          <h2 id="map-heading">Philadelphia Ward Divisions</h2>
+          <p>Search an address or select a division on the map.</p>
+          <p id="map-status" role="status" hidden>Mapbox basemap is not configured. Division boundaries and address search are available.</p>
+        </div>
+        <button id="reset-map" class="secondary-button" type="button" disabled>Reset view</button>
+      </div>
+      <div class="map-frame">
+        <div id="map" role="region" aria-label="Interactive map of Philadelphia ward divisions. Use the address search for the same information without the map."></div>
+        <a id="mapbox-logo" class="mapbox-logo" hidden href="https://www.mapbox.com/"><img src="images/mapbox-logo.svg" alt="Mapbox" width="88" height="23"></a>
+        <div class="map-legend" aria-label="Map legend">
+          <span><span class="swatch division-swatch" aria-hidden="true"></span> Division</span>
+          <span><span class="swatch selected-swatch" aria-hidden="true"></span> Selected division</span>
+          <span><span class="swatch point-swatch" aria-hidden="true"></span> Address</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <noscript><p class="noscript">JavaScript is required to look up a division. Use the <a href="https://vote.phila.gov/">City Commissioners' website</a> instead.</p></noscript>
+</body>
+</html>
