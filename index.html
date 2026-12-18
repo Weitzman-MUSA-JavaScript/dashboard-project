@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sierra Peaks Section</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header class="banner">
+        <img src="sps-logo.png" alt="SPS Logo">
+        <h1>Sierra Peaks Section</h1>
+    </header>
+
+    <div class="statistics">
+        <div>
+            <h2 id="total-count">0</h2>
+            Total Peaks
+        </div>
+
+        <div>
+            <h2 id="emblem-count" class="blue">0</h2>
+            Emblem Peaks
+        </div>
+
+        <div>
+            <h2 id="mountaineer-count" class="green">0</h2>
+            Mountaineers Peaks
+        </div>
+
+        <div>
+            <h2 id="listed-count" class="red">0</h2>
+            Other Listed Peaks
+        </div>
+    </div>
+
+    <main class="dashboard">
+
+        <div id="map"></div>
+
+        <aside class="sidebar">
+            <h2>Peak List</h2>
+
+            <input
+                type="search"
+                id="search"
+                placeholder="Search peaks..."
+            >
+
+            <select id="category">
+                <option value="all">All Peaks</option>
+                <option value="emblem">Emblem Peaks</option>
+                <option value="mountaineer">Mountaineers Peaks</option>
+                <option value="listed">Other Listed Peaks</option>
+            </select>
+
+            <div id="peak-list"></div>
+        </aside>
+
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+
+</body>
+</html>
